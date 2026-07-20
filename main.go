@@ -16,7 +16,7 @@ const (
 // Если size == 0, возвращает пустой слайс.
 func generateRandomElements(size int) []int {
 	if size <= 0 {
-		return []int{}
+		return nil
 	}
 	data := make([]int, size)
 	// Используем отдельный источник для разнообразия
@@ -51,10 +51,6 @@ func maxChunks(data []int) int {
 	}
 
 	chunkSize := len(data) / CHUNKS
-	if chunkSize == 0 {
-		// Если элементов меньше, чем CHUNKS, обрабатываем все в одной горутине
-		chunkSize = len(data)
-	}
 
 	maxValues := make([]int, CHUNKS)
 	var wg sync.WaitGroup
@@ -66,11 +62,7 @@ func maxChunks(data []int) int {
 		if i == CHUNKS-1 {
 			end = len(data) // последний кусок захватывает остаток
 		}
-		// Если start >= len(data), то этот кусок пуст – пропускаем
-		if start >= len(data) {
-			wg.Done()
-			continue
-		}
+
 		// Захватываем индексы для горутины
 		go func(idx int, slice []int) {
 			defer wg.Done()
@@ -79,15 +71,7 @@ func maxChunks(data []int) int {
 	}
 
 	wg.Wait()
-
-	// Находим максимум среди частичных максимумов
-	globalMax := 0
-	for _, v := range maxValues {
-		if v > globalMax {
-			globalMax = v
-		}
-	}
-	return globalMax
+	return maximum(maxValues)
 }
 
 func main() {
